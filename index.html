@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>YAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="bg"></div>
+  <div id="top"><button id="all" hidden>すべて閉じる</button></div>
+  <button id="go">Tシャツ</button>
+
+  <section id="prod" hidden>
+    <div class="pbar">
+      <button class="back" id="pback">&larr; Volver</button>
+      <div class="path" id="ppath"></div>
+      <span class="dic">
+        <button class="ic" data-open="user" aria-label="Usuario">
+          <svg viewBox="0 0 48 48">
+            <path d="M24 3.8c3.2-.4 5.6 2.1 5.4 5.3-.2 3.1-2.5 5.6-5.5 5.4-3-.2-5.2-2.4-5-5.5.2-2.8 2-5 5.1-5.2z"/>
+            <path d="M23.4 4.6c2.5-.2 4.6 1.8 4.5 4.4-.1 2.6-2 4.6-4.5 4.5-2.5-.1-4.3-2-4.2-4.5.1-2.3 1.8-4.2 4.2-4.4z"/>
+            <path d="M7.6 42C7.2 29 13 20.4 24 20.2c11-.2 16.8 8.8 16.4 21.8"/>
+            <path d="M10 41C9.8 30 14.6 22.6 24 22.4c9 0 13.8 7.6 13.6 18.4"/>
+            <path d="M6.8 42.2c11.2-.8 23.6-.6 34.6-.4"/>
+            <path d="M8.4 40.6c10.6.6 21.6.4 31.2-.2"/>
+          </svg>
+          <i class="bd" data-b="fav"></i>
+        </button>
+        <button class="ic" data-open="cart" aria-label="Carrito">
+          <svg viewBox="0 0 48 48">
+            <path d="M9.6 18.4c1-.8 10-.4 19.2-.6 4.6 0 9.6.2 11.6.2"/>
+            <path d="M8.8 18c10 .8 20.6 1 30.6.4"/>
+            <path d="M10.4 18c-.6 7.4.4 15.6-.4 24.2"/>
+            <path d="M12.6 19c-.2 7 .4 14 0 22"/>
+            <path d="M38.2 18.4c.4 8 .2 15.4.6 23.4"/>
+            <path d="M9 42.4c9.6-.6 20.4-.4 30 0"/>
+            <path d="M11.4 40.8c8.6.6 18.4.6 26.6.2"/>
+            <path d="M17.4 18c.6-7.6 5.8-10.2 7.6-10 3.2.2 6 4.4 6.2 10"/>
+          </svg>
+          <i class="bd" data-b="cart"></i>
+        </button>
+      </span>
+      <button id="pclose" aria-label="Cerrar">&#10005;</button>
+    </div>
+    <div class="main">
+      <div class="pic"><img id="pimg" alt=""></div>
+      <div class="info">
+        <h2 id="ptitle"></h2>
+        <div class="price" id="pprice"></div>
+        <div class="lbl">Talle</div>
+        <div class="sizes" id="sizes"></div>
+        <div class="buy">
+          <button id="heart" aria-label="Favorito">&#9825;</button>
+          <button id="addb">Encargar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="dw" hidden>
+    <div class="dp">
+      <div class="dph">
+        <div id="dtitle"></div>
+        <button class="dpx" id="dclose" aria-label="Cerrar">&#10005;</button>
+      </div>
+      <div class="dpb" id="dbody"></div>
+      <div class="dpf" id="dfoot">
+        <div class="tot"><span>TOTAL</span><span id="dtot"></span></div>
+        <button id="chk">FINALIZAR COMPRA</button>
+        <div id="chkm"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="grain"></div>
+
+  <section id="cat" hidden>
+    <div class="dh">
+      <img id="dlogo" alt="YAB" title="Volver">
+      <div class="dt">ドロップ 3</div>
+      <div class="dic">
+        <button class="ic" data-open="user" aria-label="Usuario">
+          <svg viewBox="0 0 48 48">
+            <path d="M24 3.8c3.2-.4 5.6 2.1 5.4 5.3-.2 3.1-2.5 5.6-5.5 5.4-3-.2-5.2-2.4-5-5.5.2-2.8 2-5 5.1-5.2z"/>
+            <path d="M23.4 4.6c2.5-.2 4.6 1.8 4.5 4.4-.1 2.6-2 4.6-4.5 4.5-2.5-.1-4.3-2-4.2-4.5.1-2.3 1.8-4.2 4.2-4.4z"/>
+            <path d="M7.6 42C7.2 29 13 20.4 24 20.2c11-.2 16.8 8.8 16.4 21.8"/>
+            <path d="M10 41C9.8 30 14.6 22.6 24 22.4c9 0 13.8 7.6 13.6 18.4"/>
+            <path d="M6.8 42.2c11.2-.8 23.6-.6 34.6-.4"/>
+            <path d="M8.4 40.6c10.6.6 21.6.4 31.2-.2"/>
+          </svg>
+          <i class="bd" data-b="fav"></i>
+        </button>
+        <button class="ic" data-open="cart" aria-label="Carrito">
+          <svg viewBox="0 0 48 48">
+            <path d="M9.6 18.4c1-.8 10-.4 19.2-.6 4.6 0 9.6.2 11.6.2"/>
+            <path d="M8.8 18c10 .8 20.6 1 30.6.4"/>
+            <path d="M10.4 18c-.6 7.4.4 15.6-.4 24.2"/>
+            <path d="M12.6 19c-.2 7 .4 14 0 22"/>
+            <path d="M38.2 18.4c.4 8 .2 15.4.6 23.4"/>
+            <path d="M9 42.4c9.6-.6 20.4-.4 30 0"/>
+            <path d="M11.4 40.8c8.6.6 18.4.6 26.6.2"/>
+            <path d="M17.4 18c.6-7.6 5.8-10.2 7.6-10 3.2.2 6 4.4 6.2 10"/>
+          </svg>
+          <i class="bd" data-b="cart"></i>
+        </button>
+      </div>
+    </div>
+    <div class="dbody">
+      <div class="drect"></div>
+      <div class="dtl">ユニークなアイテム</div>
+      <div class="dvl">オール・ブートレグ</div>
+      <div class="dvr">ノー・オリジナル</div>
+      <div class="dgrid" id="dgrid"></div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
