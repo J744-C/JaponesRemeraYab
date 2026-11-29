@@ -1,7 +1,7 @@
 /* ===== Imágenes: carpeta "imagenes" junto a index.html ===== */
 const DIR = 'imagenes/';
 const FILES = {
-  logo: 'LOGO_2_copia_1.png',
+  logo: 'LOGO_2.png',
   shirts: ['REMERA_UNO.png', 'REMERA_DOS.png', 'REMERA_TRES.png', 'REMERA_CUATRO.png', 'REMERA_CINCO.png'],
   bgs: ['uno.png', 'dos.png', 'tres.png', 'cuatro.png', 'cinco.png', 'seis.png', 'ocho.png', 'nueve.png', 'diez.png', 'once.png', 'doce.png', 'trece.png', 'catorce.png']
 };
@@ -28,6 +28,30 @@ const pback = document.getElementById('pback');
 
 let cur;
 
+/* ===== Conexión con la API de Stock (TiDB Cloud) ===== */
+const STOCK_API = 'https://TU-PROYECTO.vercel.app/api/stock';
+let stockMap = {}; // Ejemplo: { 'REMERA_UNO.png': { M: 5, L: 8, XL: 3 } }
+
+async function cargarStock() {
+  try {
+    const res = await fetch(STOCK_API);
+    const data = await res.json();
+    if (!data.ok) return;
+
+    stockMap = {};
+    data.items.forEach(item => {
+      if (!stockMap[item.archivo_imagen]) stockMap[item.archivo_imagen] = {};
+      stockMap[item.archivo_imagen][item.talle] = Number(item.stock);
+    });
+
+    // Si el modal de producto ya está abierto, actualiza los talles
+    if (!prod.hidden) openProd(curI);
+  } catch (err) {
+    console.error('Error al consultar stock:', err);
+  }
+}
+
+cargarStock();
 function setBg() {
   let n;
   do {
@@ -205,6 +229,9 @@ function openProd(i) {
   curI = i;
   psize = null;
   const n = N[i];
+  const archivo = FILES.shirts[i];
+  const stockRemera = stockMap[archivo] || {};
+
   ppath.innerHTML = 'Inicio &#9656; ドロップ 3 &#9656; <b>' + n + '</b>';
   ptitle.textContent = n;
   pprice.textContent = PRICE[i];
@@ -212,13 +239,24 @@ function openProd(i) {
   pimg.alt = n;
   syncHeart();
   addb.textContent = 'Encargar';
-  sizes.innerHTML = ['M', 'L', 'XL'].map(s => '<button>' + s + '</button>').join('');
-  [...sizes.children].forEach(b => b.onclick = () => {
-    [...sizes.children].forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    psize = b.textContent;
-    addb.textContent = 'Encargar';
+
+  sizes.innerHTML = ['M', 'L', 'XL'].map(s => {
+    const cant = stockRemera[s];
+    const sinStock = cant !== undefined && cant <= 0;
+    const textoStock = cant !== undefined ? ` (${cant})` : '';
+    return `<button data-s="${s}" ${sinStock ? 'disabled style="opacity:.35;cursor:not-allowed"' : ''}>${s}${textoStock}</button>`;
+  }).join('');
+
+  [...sizes.children].forEach(b => {
+    if (b.disabled) return;
+    b.onclick = () => {
+      [...sizes.children].forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      psize = b.dataset.s;
+      addb.textContent = 'Encargar';
+    };
   });
+
   prod.hidden = false;
   prod.scrollTop = 0;
 }
@@ -246,66 +284,20 @@ addb.onclick = () => {
 
 pclose.onclick = pback.onclick = () => { prod.hidden = true; };
 
-let authMode = 'login', authMsg = '', authEmail = '';
-
-function esc(s) {
-  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-}
-
-function setMsg(m) {
-  authMsg = m;
-  const el = document.getElementById('am');
-  if (el) el.textContent = m;
-}
-
 function favRows() {
   return favs.length
     ? favs.map(i => '<div class="row"><img src="' + S[i] + '" data-v="' + i + '" alt=""><div class="rt"><div class="rn">' + N[i] + '</div><div class="rp">' + PRICE[i] + '</div></div><button class="rx" data-rf="' + i + '" aria-label="Quitar">&#10005;</button></div>').join('')
     : '<div class="emp">Todavía no tenés favoritos.</div>';
 }
 
-function renderUser(db) {
-  let h = '<div class="acc">';
-  h += '<div class="tabs"><button data-a="m-login" class="' + (authMode === 'login' ? 'on' : '') + '">INGRESAR</button><button data-a="m-reg" class="' + (authMode === 'reg' ? 'on' : '') + '">CREAR CUENTA</button></div>'
-    + '<form id="af" novalidate><label>CORREO<input type="email" id="ae" autocomplete="email" placeholder="tu@correo.com" value="' + esc(authEmail) + '"></label>'
-    + '<label>CONTRASEÑA<input type="password" id="ap" autocomplete="' + (authMode === 'login' ? 'current-password' : 'new-password') + '" placeholder="Mínimo 6 caracteres"></label>'
-    + '<button class="ab" type="submit">' + (authMode === 'login' ? 'INGRESAR' : 'REGISTRARME') + '</button></form>';
-  h += '<div class="amsg" id="am">' + esc(authMsg) + '</div></div><div class="sec">FAVORITOS</div>' + favRows();
-  db.innerHTML = h;
-}
-
-function doAuth() {
-  const email = authEmail.trim(),
-    pw = document.getElementById('ap').value;
-  if (!/^\S+@\S+\.\S+$/.test(email)) { setMsg('Ingresá un correo válido.'); return; }
-  if (pw.length < 6) { setMsg('La contraseña debe tener al menos 6 caracteres.'); return; }
-  setMsg('El registro todavía no está habilitado.');
-}
-
 const dbEl = document.getElementById('dbody');
-dbEl.addEventListener('input', e => { if (e.target.id === 'ae') authEmail = e.target.value; });
-dbEl.addEventListener('submit', e => { e.preventDefault(); doAuth(); });
-dbEl.addEventListener('click', e => {
-  const b = e.target.closest('button[data-a]');
-  if (!b) return;
-  const a = b.dataset.a;
-  if (a === 'm-login' || a === 'm-reg') {
-    authMode = a === 'm-login' ? 'login' : 'reg';
-    authMsg = '';
-    renderDW();
-  }
-});
 
 function renderDW() {
   const dt = document.getElementById('dtitle'),
     db = document.getElementById('dbody'),
     df = document.getElementById('dfoot');
 
-  if (dmode === 'user') {
-    dt.innerHTML = 'ユーザー<small>USUARIO</small>';
-    df.hidden = true;
-    renderUser(db);
-  } else if (dmode === 'fav') {
+  if (dmode === 'fav') {
     dt.innerHTML = 'お気に入り<small>FAVORITOS</small>';
     df.hidden = true;
     db.innerHTML = favRows();
@@ -327,7 +319,29 @@ document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
 });
 document.getElementById('dclose').onclick = () => { dw.hidden = true; };
 dw.onclick = e => { if (e.target === dw) dw.hidden = true; };
-document.getElementById('chk').onclick = () => { document.getElementById('chkm').textContent = 'Todav\u00eda no est\u00e1 conectado el pago.'; };
+/* ===== Finalizar compra -> mensaje directo a WhatsApp ===== */
+const WHATSAPP = '5493875537548'; // +54 9 387 553 7548
+
+// Los links a las fotos solo funcionan si la página está publicada online
+const imgOnline = /^https?:$/.test(location.protocol) && !/^(localhost|127\.|192\.168\.)/.test(location.hostname);
+
+function armarMensaje() {
+  let total = 0;
+  const lineas = cart.map(c => {
+    const sub = PN[c.i] * c.q;
+    total += sub;
+    return '\u2022 ' + N[c.i] + ' (' + FILES.shirts[c.i].replace('.png', '') + ') - Talle ' + c.s + ' x' + c.q + ' = ' + sub + ' USD'
+      + (imgOnline ? '\n  Foto: ' + new URL(S[c.i], location.href).href : '');
+  });
+  return 'Hola! Quiero encargar estas remeras:\n\n' + lineas.join('\n') + '\n\nTOTAL: ' + total + ' USD';
+}
+
+document.getElementById('chk').onclick = () => {
+  if (!cart.length) return;
+  const url = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(armarMensaje());
+  const w = window.open(url, '_blank');
+  if (!w) location.href = url; // si el navegador bloquea la ventana nueva
+};
 
 dbEl.addEventListener('click', e => {
   const im = e.target.closest('img[data-v]'),
